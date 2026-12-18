@@ -25,8 +25,11 @@ def optimal_size(expected_items: int, false_positive_rate: float) -> tuple[int, 
 
     These are the standard formulas: m = -n ln(p) / (ln 2)^2 and k = (m / n) ln 2.
     """
-    if expected_items < 1:
-        raise ValueError(f"expected_items must be >= 1, got {expected_items}")
+    # Same check as the constructor: True is an int in Python, and inf or NaN would only fail
+    # later inside math.ceil with a confusing message.
+    whole = isinstance(expected_items, int) and not isinstance(expected_items, bool)
+    if not whole or expected_items < 1:
+        raise ValueError(f"expected_items must be an integer >= 1, got {expected_items!r}")
     if not 0 < false_positive_rate < 1:
         raise ValueError(f"false_positive_rate must be between 0 and 1, got {false_positive_rate}")
     bits = math.ceil(-expected_items * math.log(false_positive_rate) / math.log(2) ** 2)

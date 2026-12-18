@@ -24,6 +24,16 @@ class OptimalSizeTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             BloomFilter(0, 3)
 
+    def test_expected_items_must_be_a_whole_number(self) -> None:
+        for items in (float("inf"), float("nan"), 2.5, True):
+            message = f"expected_items must be an integer >= 1, got {items!r}"
+            with self.subTest(items=items):
+                with self.assertRaises(ValueError) as error:
+                    optimal_size(items, 0.01)
+                self.assertEqual(str(error.exception), message)
+                with self.assertRaises(ValueError):
+                    BloomFilter.for_capacity(items, 0.01)
+
 
 class BloomFilterTest(unittest.TestCase):
     def test_constructor_rejects_non_integer_or_non_positive_sizes(self) -> None:
